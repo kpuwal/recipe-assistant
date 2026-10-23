@@ -21,6 +21,7 @@ import ChatMessages from "./components/ChatMessages";
 import InputArea from "./components/InputArea";
 import LoadingOverlay from "./components/LoadingOverlay"
 import CheatSheet from "./components/CheatSheet";
+import LoginScreen from "./components/LoginScreen";
 
 import RecipeModal from "./modals/RecipeModal";
 import EditRecipeModal from "./modals/EditRecipeModal";
@@ -29,6 +30,7 @@ import SyncResultModal from "./modals/SyncResultModal";
 import HistoryModal from "./modals/HistoryModal";
 
 import { useChat } from './hooks/useChat';
+import { useAuth } from './hooks/useAuth';
 import { API_URL, apiService } from './services/api';
 import TimerOverlay from './components/timers/TimerOverlay';
 
@@ -36,6 +38,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function App() {
   const [showError, setShowError] = useState(false);
+  const { session, loading: authLoading, signOut } = useAuth();
 
   const [fontsLoaded, fontError] = useFonts({
     PlayfairBold: PlayfairDisplay_700Bold,
@@ -43,14 +46,16 @@ export default function App() {
   });
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
+    if ((fontsLoaded || fontError) && !authLoading) {
       SplashScreen.hideAsync().catch(() => {});
     }
-  }, [fontsLoaded, fontError]);
+  }, [fontsLoaded, fontError, authLoading]);
 
   useEffect(() => {
-    apiService.warmup().catch(() => {});
-  }, []);
+    if (session) {
+      apiService.warmup().catch(() => {});
+    }
+  }, [session]);
 
   const {
     message,
@@ -71,6 +76,17 @@ export default function App() {
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [syncResult, setSyncResult] = useState(null);
   const [historyVisible, setHistoryVisible] = useState(false);
+
+  useEffect(() => {
+    if (session) return;
+    clearAll();
+    setSelectedRecipe(null);
+    setModalVisible(false);
+    setEditModalVisible(false);
+    setAddModalVisible(false);
+    setHistoryVisible(false);
+    setSyncResult(null);
+  }, [session, clearAll]);
 
   const handleFavoriteChanged = useCallback((updatedRecipe) => {
     setSelectedRecipe(updatedRecipe);
@@ -123,15 +139,30 @@ export default function App() {
     [showRecipe]
   );
 
-  if (!fontsLoaded && !fontError) {
+  const handleLogout = useCallback(() => {
+    Alert.alert(
+      "Uitloggen",
+      "Wil je uitloggen?",
+      [
+        { text: "Annuleer", style: "cancel" },
+        { text: "Uitloggen", style: "destructive", onPress: signOut },
+      ]
+    );
+  }, [signOut]);
+
+  if (authLoading || (!fontsLoaded && !fontError)) {
     return null;
+  }
+
+  if (!session) {
+    return <LoginScreen />;
   }
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
 
-        <Header />
+        <Header onLogout={handleLogout} />
 
         <ActionBar
           onClear={clearAll}

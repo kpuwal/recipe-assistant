@@ -14,10 +14,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from core.settings import settings
 
-from core.auth import require_api_key
+from core.auth import require_user_or_api_key
 from utils.logger import logger
 from utils.exceptions import AppError
 from core.dependencies import get_recipe_repository
+from routers.auth import router as auth_router
 from routers.health import router as health_router
 from routers.recipes import router as recipes_router
 from routers.chat import router as chat_router
@@ -41,12 +42,21 @@ def _warm_recipe_cache() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if not settings.api_key:
-        raise RuntimeError(
-            "APP_API_KEY is not set. Refusing to start, because an API "
-            "without a key would be readable and writable by anyone who "
-            "knows the URL. Set APP_API_KEY in the environment."
+    missing = [
+        name
+        for name, value in (
+            ("JWT_SECRET", settings.jwt_secret),
+            ("GOOGLE_CLIENT_ID", settings.google_client_id),
+            ("AUTH_ALLOWED_EMAILS", settings.allowed_emails),
         )
+        if not value
+    ]
+    if missing:
+        raise RuntimeError(
+            "Authentication is not configured. Set: " + ", ".join(missing)
+        )
+    if len(settings.jwt_secret.encode("utf-8")) < 32:
+        raise RuntimeError("JWT_SECRET must be at least 32 bytes")
 
     logger.info("Recipe Assistant started")
     threading.Thread(
@@ -70,7 +80,7 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "X-Api-Key"],
 )
 
 app.add_middleware(GZipMiddleware, minimum_size=1000)
@@ -85,11 +95,13 @@ async def app_error_handler(request: Request, exc: AppError):
 
 
 app.include_router(health_router)
+app.include_router(auth_router)
 
-# Everything else requires the shared API key. /health and /healthz stay open
-# because Cloud Run probes them; /warmup is gated since it forces a full
-# reload of every recipe from GCS and is a cheap DoS lever otherwise.
-protected = [Depends(require_api_key)]
+# Everything else requires a Google-issued app JWT, with the shared API key
+# kept temporarily for existing clients during migration. /health and /healthz
+# stay open because Cloud Run probes them; /warmup is gated since it forces a
+# full reload of every recipe from GCS and is a cheap DoS lever otherwise.
+protected = [Depends(require_user_or_api_key)]
 app.include_router(recipes_router, dependencies=protected)
 app.include_router(chat_router, dependencies=protected)
 app.include_router(ingestion_router, dependencies=protected)

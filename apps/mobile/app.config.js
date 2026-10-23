@@ -1,9 +1,11 @@
-if (process.env.EAS_BUILD && !process.env.EXPO_PUBLIC_APP_API_KEY) {
+if (process.env.EAS_BUILD && !process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID) {
   throw new Error(
-    "EXPO_PUBLIC_APP_API_KEY is not set for this EAS build. " +
+    "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID is not set for this EAS build. " +
       "Add it to the EAS environment referenced by eas.json."
   );
 }
+
+const googleIosUrlScheme = process.env.EXPO_GOOGLE_IOS_URL_SCHEME?.trim();
 
 const config = {
   name: "RecipeAssistantApp",
@@ -38,7 +40,16 @@ const config = {
         cameraPermission: "Geef toegang tot je camera om een receptfoto te maken.",
         microphonePermission: false
       }
-    ]
+    ],
+    "expo-secure-store",
+    ...(googleIosUrlScheme
+      ? [
+          [
+            "@react-native-google-signin/google-signin",
+            { iosUrlScheme: googleIosUrlScheme }
+          ]
+        ]
+      : [])
   ],
 
   ios: {
@@ -60,6 +71,7 @@ const config = {
 
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL,
+    googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
     eas: {
       projectId: "e40096af-f004-416f-a2ff-9d06c1699873"
     }

@@ -3,12 +3,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import App from './App';
 import { TimersProvider } from './hooks/useTimers';
+import { AuthProvider } from './hooks/useAuth';
 
 const Root = () => (
   <SafeAreaProvider>
-    <TimersProvider>
-      <App />
-    </TimersProvider>
+    <AuthProvider>
+      <TimersProvider>
+        <App />
+      </TimersProvider>
+    </AuthProvider>
   </SafeAreaProvider>
 );
 

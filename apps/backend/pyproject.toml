@@ -12,6 +12,7 @@ dependencies = [
     "dropbox>=12.0.2",
     "pymupdf>=1.27.2.3",
     "google-cloud-storage>=3.13.0",
+    "pyjwt>=2.15.1",
 ]
 
 [dependency-groups]

@@ -1,9 +1,20 @@
 import axios from "axios";
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL?.trim();
-export const API_KEY = process.env.EXPO_PUBLIC_APP_API_KEY?.trim();
 
-const AUTH_HEADERS = API_KEY ? { "X-Api-Key": API_KEY } : {};
+let accessToken = null;
+let unauthorizedHandler = null;
+
+export const setAccessToken = (token) => {
+  accessToken = token?.trim() || null;
+};
+
+export const setUnauthorizedHandler = (handler) => {
+  unauthorizedHandler = handler || null;
+};
+
+export const getAuthHeaders = () =>
+  accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
 
 if (!API_URL) {
   console.error(
@@ -12,24 +23,33 @@ if (!API_URL) {
   );
 }
 
-if (!API_KEY) {
-  console.error(
-    "[api] EXPO_PUBLIC_APP_API_KEY is not set. Every request will 401. " +
-      "It must match APP_API_KEY on the backend."
-  );
-}
-
 const api = axios.create({
   baseURL: API_URL,
   timeout: 15000,
-  headers: { ...AUTH_HEADERS },
 });
+
+api.interceptors.request.use((config) => {
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && accessToken) {
+      unauthorizedHandler?.();
+    }
+    return Promise.reject(error);
+  }
+);
 
 export const buildRecipeImageUrl = (source, image, width) => {
   if (!image || !API_URL) return null;
   const base = `${API_URL}/images/${source}/${image}`;
   const uri = width ? `${base}?w=${width}` : base;
-  return { uri, headers: { ...AUTH_HEADERS } };
+  return { uri, headers: getAuthHeaders() };
 };
 
 const apiService = {

@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import chinchillaLogo from '../assets/cookbook-logo2.png';
 
-const Header = () => {
+const Header = ({ onLogout }) => {
   return (
     <View style={styles.header}>
       <View style={styles.logoContainer}>
@@ -12,12 +13,33 @@ const Header = () => {
           resizeMode="contain"
         />
         <View style={styles.logoTextContainer} pointerEvents="none">
-          <Text style={styles.logoText}>Chill Chinchilla</Text>
+          <Text
+            style={styles.logoText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            Chill Chinchilla
+          </Text>
           <Text style={styles.cookbookText}>Cookbook</Text>
           <Text style={styles.subtitle}>
             Zoek op ingrediënten, categorie of kooktijd
           </Text>
         </View>
+        {onLogout ? (
+          <Pressable
+            onPress={onLogout}
+            hitSlop={10}
+            style={({ pressed }) => [
+              styles.logoutButton,
+              pressed && styles.logoutButtonPressed,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Uitloggen"
+          >
+            <Ionicons name="log-out-outline" size={22} color="#e74c3c" />
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );
@@ -45,6 +67,14 @@ const styles = StyleSheet.create({
   logoTextContainer: {
     flex: 1,
     justifyContent: "center",
+  },
+  logoutButton: {
+    marginLeft: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+  },
+  logoutButtonPressed: {
+    opacity: 0.6,
   },
   logoText: {
     fontFamily: "PlayfairBold",
