@@ -19,10 +19,7 @@ const config = {
     [
       "expo-splash-screen",
       {
-        image: "./assets/splash.jpg",
-        imageWidth: 320,
-        resizeMode: "contain",
-        backgroundColor: "#fafafa"
+        backgroundColor: "#fbf1d9"
       }
     ],
     ["expo-font",
@@ -39,6 +36,22 @@ const config = {
         photosPermission: "Geef toegang tot je foto's om een receptfoto te kiezen.",
         cameraPermission: "Geef toegang tot je camera om een receptfoto te maken.",
         microphonePermission: false
+      }
+    ],
+    "expo-image",
+    "expo-status-bar",
+    [
+      "expo-navigation-bar",
+      {
+        style: "dark"
+      }
+    ],
+    [
+      "expo-audio",
+      {
+        microphonePermission: false,
+        recordAudioAndroid: false,
+        enableBackgroundPlayback: false
       }
     ],
     "expo-secure-store",

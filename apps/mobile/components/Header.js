@@ -22,7 +22,12 @@ const Header = ({ onLogout }) => {
             Chill Chinchilla
           </Text>
           <Text style={styles.cookbookText}>Cookbook</Text>
-          <Text style={styles.subtitle}>
+          <Text
+            style={styles.subtitle}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
             Zoek op ingrediënten, categorie of kooktijd
           </Text>
         </View>
@@ -59,9 +64,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   logoImage: {
-    width: 88,
-    height: 102,
-    marginRight: 12,
+    width: 93,
+    height: 138,
+    marginRight: 4,
     borderRadius: 10,
   },
   logoTextContainer: {
@@ -95,9 +100,9 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: "PlayfairRegular",
-    fontSize: 14,
+    fontSize: 12,
     color: "#999",
-    lineHeight: 16,
+    lineHeight: 14,
     includeFontPadding: false,
   },
 });
