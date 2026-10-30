@@ -10,7 +10,7 @@ const googleIosUrlScheme = process.env.EXPO_GOOGLE_IOS_URL_SCHEME?.trim();
 const config = {
   name: "RecipeAssistantApp",
   slug: "RecipeAssistantApp",
-  version: "1.0.0",
+  version: "2.0.0",
   orientation: "portrait",
   icon: "./assets/icon.png",
   userInterfaceStyle: "light",
