@@ -11,14 +11,14 @@
       },
       "android": {
         "buildType": "apk"
-      },
-      "development": {
-        "developmentClient": true,
-        "distribution": "internal",
-        "environment": "development",
-        "android": {
-          "buildType": "apk"
-        }
+      }
+    },
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development",
+      "android": {
+        "buildType": "apk"
       }
     }
   }
